@@ -659,7 +659,127 @@
       if (finalScore > best) {
         best = finalScore;
         try {
-          localStorage.setIte    function onSuperInput(e) {
+          localStorage.setIte"num_cactus_best", best);
+        } catch (e) {}
+        bestEl.textContent = best;
+      }
+      statusTextEl.textContent = "ОЙЫН АЯҚТАЛДЫ (Ұпай: " + finalScore + ")";
+      startBtn.textContent = "ҚАЙТА БАСТАУ";
+      overlayEl.classList.remove("hidden");
+    }
+
+    function loop(now) {
+      if (state !== "playing") return;
+
+      try {
+        const current = typeof now === "number" ? now : performance.now();
+        const dt = Math.min(Math.max((current - lastTime) / 1000, 0.001), 0.05);
+        lastTime = current;
+
+        speed += dt * 11;
+        score += dt * 13;
+        power = Math.min(100, power + dt * 14);
+        scoreEl.textContent = Math.floor(score);
+        updatePowerUI();
+
+        groundOffset = (groundOffset + speed * dt) % 48;
+        groundEl.style.transform = "translateX(" + (-groundOffset) + "px)";
+
+        if (shieldTimer > 0) {
+          shieldTimer -= dt;
+          if (shieldTimer <= 0) {
+            shieldTimer = 0;
+            playerEl.classList.remove("shielded");
+          }
+        }
+
+        if (playerY > 0 || vy > 0) {
+          vy -= GRAVITY * dt;
+          playerY += vy * dt;
+          if (playerY <= 0) {
+            playerY = 0;
+            vy = 0;
+            playerEl.classList.add("running");
+          }
+          playerEl.style.bottom = (GROUND_Y + playerY) + "px";
+        }
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.life -= dt;
+          p.vy -= 420 * dt;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.el.style.left = p.x + "px";
+          p.el.style.bottom = p.y + "px";
+          p.el.style.opacity = Math.max(0, p.life / p.maxLife);
+          if (p.life <= 0) {
+            p.el.remove();
+            particles.splice(i, 1);
+          }
+        }
+
+        spawnTimer -= dt;
+        if (spawnTimer <= 0) {
+          spawnCactus();
+          const minGap = Math.max(0.75, 1.35 - speed / 920);
+          spawnTimer = minGap + Math.random() * 0.62;
+        }
+
+        const playerBox = {
+          x: 60,
+          y: playerY,
+          width: 32,
+          height: 40
+        };
+
+        for (let i = obstacles.length - 1; i >= 0; i--) {
+          const obs = obstacles[i];
+          obs.x -= speed * dt;
+          obs.el.style.left = obs.x + "px";
+
+          const obsBox = {
+            x: obs.x,
+            y: obs.yOffset,
+            width: obs.width,
+            height: obs.height
+          };
+
+          if (isColliding(playerBox, obsBox)) {
+            if (shieldTimer > 0) {
+              spawnParticles(obs.x + obs.width / 2, GROUND_Y + obs.yOffset + 18, 12, "#bc8cff");
+              score += 10;
+              obs.el.remove();
+              obstacles.splice(i, 1);
+              playTone(520, 0.1, "triangle", 0.04);
+              continue;
+            }
+            gameOver();
+            return;
+          }
+
+          if (obs.x + obs.width < -20) {
+            obs.el.remove();
+            obstacles.splice(i, 1);
+          }
+        }
+
+        rafId = requestAnimationFrame(loop);
+      } catch (err) {
+        rafId = requestAnimationFrame(loop);
+      }
+    }
+
+    let lastInputAt = 0;
+    function onJumpInput(e) {
+      const now = Date.now();
+      if (now - lastInputAt < 90) return;
+      lastInputAt = now;
+      if (e && e.cancelable) e.preventDefault();
+      jump();
+    }
+
+    function onSuperInput(e) {
       if (e && e.cancelable) e.preventDefault();
       activateSuperPower();
     }
@@ -686,4 +806,5 @@
   </script>
 </body>
 </html>
+
 
