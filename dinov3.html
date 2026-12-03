@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Vo1d.exe — Кибер Кактус Ойыны</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      touch-action: manipulation;
+    }
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #0d1015;
+      color: #e6edf3;
+      font-family: "Courier New", monospace;
+      padding: 14px;
+    }
+    .brand-title {
+      font-size: 28px;
+      font-weight: 900;
+      color: #58a6ff;
+      letter-spacing: 3px;
+      margin-bottom: 14px;
+      text-shadow: 0 0 14px rgba(88, 166, 255, 0.45);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-tag {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      color: #a371f7;
+      border: 1px solid rgba(163, 113, 247, 0.5);
+      background: rgba(163, 113, 247, 0.12);
+      letter-spacing: 1px;
+    }
+    .hud {
+      width: 100%;
+      max-width: 640px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-size: 15px;
+      font-weight: bold;
+    }
+    .power-wrap {
+      flex: 1;
+      max-width: 220px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 11px;
+      color: #b1bac4;
+    }
+    .power-bar {
+      width: 100%;
+      height: 8px;
+      background: #1a1f29;
+      border: 1px solid #30363d;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .power-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #58a6ff, #bc8cff);
+      transition: width 0.08s linear;
+    }
+    .power-fill.ready {
+      box-shadow: 0 0 10px #bc8cff;
+      animation: pulseGlow 0.9s infinite alternate;
+    }
+    @keyframes pulseGlow {
+      from { filter: brightness(1); }
+      to { filter: brightness(1.35); }
+    }
+    #game {
+      width: 100%;
+      max-width: 640px;
+      height: 230px;
+      background:
+        radial-gradient(circle at 80% 22%, rgba(163, 113, 247, 0.12), transparent 42%),
+        radial-gradient(circle at 20% 25%, rgba(88, 166, 255, 0.08), transparent 40%),
+        #161b24;
+      border: 2px solid #30363d;
+      border-radius: 12px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+    #game.shake {
+      animation: shakeAnim 0.22s linear;
+    }
+    @keyframes shakeAnim {
+      0% { transform: translate(0, 0); }
+      25% { transform: translate(-5px, 3px); }
+      50% { transform: translate(5px, -3px); }
+      75% { transform: translate(-3px, -2px); }
+      100% { transform: translate(0, 0); }
+    }
+    .stars {
+      position: absolute;
+      inset: 0;
+      bottom: 40px;
+      background-image:
+        radial-gradient(1.5px 1.5px at 40px 30px, rgba(230, 237, 243, 0.35), transparent),
+        radial-gradient(1.5px 1.5px at 140px 65px, rgba(88, 166, 255, 0.45), transparent),
+        radial-gradient(2px 2px at 260px 25px, rgba(188, 140, 255, 0.45), transparent),
+        radial-gradient(1.5px 1.5px at 390px 55px, rgba(230, 237, 243, 0.3), transparent),
+        radial-gradient(1.5px 1.5px at 520px 35px, rgba(88, 166, 255, 0.4), transparent);
+      pointer-events: none;
+    }
+    .ground {
+      position: absolute;
+      left: 0;
+      width: 200%;
+      height: 38px;
+      bottom: 0;
+      border-top: 2px solid #388bfd;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(56, 139, 253, 0.14) 0px,
+          rgba(56, 139, 253, 0.14) 2px,
+          transparent 2px,
+          transparent 24px
+        ),
+        linear-gradient(180deg, rgba(22, 27, 36, 0.9), #0d1117);
+      will-change: transform;
+    }
+    .player {
+      position: absolute;
+      left: 58px;
+      bottom: 38px;
+      width: 36px;
+      height: 44px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 4;
+      filter: drop-shadow(0 0 8px rgba(88, 166, 255, 0.45));
+    }
+    .player svg {
+      width: 100%;
+      height: 100%;
+    }
+    .player.running .leg-left {
+      transform-origin: 15px 31px;
+      animation: legSwing 0.24s infinite alternate ease-in-out;
+    }
+    .player.running .leg-right {
+      transform-origin: 21px 31px;
+      animation: legSwing 0.24s infinite alternate-reverse ease-in-out;
+    }
+    @keyframes legSwing {
+      from { transform: rotate(-22deg); }
+      to { transform: rotate(22deg); }
+    }
+    .player.shielded {
+      filter: drop-shadow(0 0 12px rgba(188, 140, 255, 0.95));
+    }
+    .player.shielded::after {
+      content: "";
+      position: absolute;
+      inset: -5px;
+      border-radius: 50%;
+      border: 2px solid #bc8cff;
+      background: rgba(188, 140, 255, 0.16);
+    }
+    .cactus {
+      position: absolute;
+      height: 42px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 3;
+      filter: drop-shadow(0 0 6px rgba(63, 185, 80, 0.35));
+    }
+    .cactus svg {
+      width: 100%;
+      height: 100%;
+    }
+    .cactus.air {
+      height: 30px;
+      filter: drop-shadow(0 0 8px rgba(255, 123, 114, 0.5));
+    }
+    .cactus.air .drone-wing {
+      transform-origin: center;
+      animation: wingFlap 0.18s infinite alternate ease-in-out;
+    }
+    @keyframes wingFlap {
+      from { transform: scaleY(1); }
+      to { transform: scaleY(0.45); }
+    }
+    .particle {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 2px;
+      pointer-events: none;
+      z-index: 6;
+      will-change: transform, opacity;
+    }
+    .shockwave {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 3px solid #bc8cff;
+      background: rgba(188, 140, 255, 0.14);
+      pointer-events: none;
+      z-index: 5;
+      transform: translate(-50%, -50%) scale(0.2);
+      animation: waveExpand 0.42s ease-out forwards;
+    }
+    @keyframes waveExpand {
+      to {
+        transform: translate(-50%, -50%) scale(9);
+        opacity: 0;
+      }
+    }
+    .floating-msg {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      font-size: 12px;
+      font-weight: bold;
+      color: #d2a8ff;
+      background: rgba(188, 140, 255, 0.12);
+      border: 1px solid rgba(188, 140, 255, 0.4);
+      padding: 4px 10px;
+      border-radius: 6px;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      z-index: 7;
+    }
+    .floating-msg.show {
+      opacity: 1;
+    }
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(13, 16, 21, 0.85);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 12px;
+      padding: 16px;
+      z-index: 10;
+    }
+    .overlay.hidden {
+      display: none;
+    }
+    .btn {
+      padding: 10px 22px;
+      font-size: 16px;
+      font-weight: bold;
+      font-family: inherit;
+      color: #0d1015;
+      background: #58a6ff;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .controls {
+      margin-top: 12px;
+      width: 100%;
+      max-width: 640px;
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 10px;
+    }
+    .jump-btn, .super-btn {
+      padding: 15px 12px;
+      font-size: 16px;
+      font-weight: bold;
+      font-family: inherit;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .jump-btn {
+      color: #e6edf3;
+      background: #21262d;
+      border: 2px solid #30363d;
+    }
+    .jump-btn:active {
+      background: #30363d;
+    }
+    .super-btn {
+      color: #8b949e;
+      background: #161b22;
+      border: 2px solid #30363d;
+      transition: all 0.15s ease;
+    }
+    .super-btn.ready {
+      color: #0d1015;
+      background: #bc8cff;
+      border-color: #d2a8ff;
+      box-shadow: 0 0 16px rgba(188, 140, 255, 0.45);
+    }
+    .super-btn.ready:active {
+      transform: scale(0.98);
+    }
+  </style>
+</head>
+<body>
+  <div class="brand-title">
+    <span>Vo1d.exe</span>
+    <span class="brand-tag">CYBER v3</span>
+  </div>
+
+  <div class="hud">
+    <div>ҰПАЙ: <span id="score">0</span></div>
+    <div class="power-wrap">
+      <div>СУПЕР КҮШ: <span id="powerText">0%</span></div>
+      <div class="power-bar">
+        <div class="power-fill" id="powerFill"></div>
+      </div>
+    </div>
+    <div>РЕКОРД: <span id="best">0</span></div>
+  </div>
+
+  <div id="game">
+    <div class="stars"></div>
+    <div class="floating-msg" id="fxMsg">VOID PULSE!</div>
+    <div class="ground" id="ground"></div>
+
+    <!-- Кибер-кейіпкер (SVG) -->
+    <div class="player" id="player">
+      <svg viewBox="0 0 36 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Рюкзак / реактивті блок -->
+        <rect x="4" y="15" width="6" height="14" rx="2" fill="#1f6feb" stroke="#79c0ff" stroke-width="1.5"/>
+        <!-- Басы / дулыға -->
+        <rect x="10" y="3" width="18" height="14" rx="4" fill="#161b22" stroke="#58a6ff" stroke-width="2"/>
+        <!-- Визор (жарқырайтын көз) -->
+        <rect x="16" y="7" width="10" height="5" rx="2" fill="#79c0ff"/>
+        <!-- Денесі -->
+        <rect x="11" y="18" width="15" height="13" rx="3" fill="#21262d" stroke="#58a6ff" stroke-width="2"/>
+        <circle cx="19" cy="24" r="2.2" fill="#bc8cff"/>
+        <!-- Қолы -->
+        <rect x="23" y="20" width="7" height="4" rx="2" fill="#58a6ff"/>
+        <!-- Аяқтары -->
+        <rect class="leg-left" x="12" y="31" width="5" height="11" rx="2" fill="#58a6ff"/>
+        <rect class="leg-right" x="20" y="31" width="5" height="11" rx="2" fill="#79c0ff"/>
+      </svg>
+    </div>
+
+    <div class="overlay" id="overlay">
+      <div id="statusText" style="font-size: 20px; font-weight: bold;">БАСТАУ ҮШІН БАС</div>
+      <div style="font-size: 12px; color: #8b949e;">100% жиналғанда СУПЕР КҮШ (Shift / E) кедергілерді жояды</div>
+      <button type="button" class="btn" id="startBtn">ОЙЫНДЫ БАСТАУ</button>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button type="button" class="jump-btn" id="jumpBtn">СЕКІРУ (Space / ↑)</button>
+    <button type="button" class="super-btn" id="superBtn" disabled>СУПЕР КҮШ</button>
+  </div>
+
+  <script>
+    const gameEl = document.getElementById("game");
+    const groundEl = document.getElementById("ground");
+    const playerEl = document.getElementById("player");
+    const scoreEl = document.getElementById("score");
+    const bestEl = document.getElementById("best");
+    const powerTextEl = document.getElementById("powerText");
+    const powerFillEl = document.getElementById("powerFill");
+    const overlayEl = document.getElementById("overlay");
+    const statusTextEl = document.getElementById("statusText");
+    const startBtn = document.getElementById("startBtn");
+    const jumpBtn = document.getElementById("jumpBtn");
+    const superBtn = document.getElementById("superBtn");
+    const fxMsgEl = document.getElementById("fxMsg");
+
+    const GROUND_Y = 38;
+    const GRAVITY = 2450;
+    const JUMP_VELOCITY = 780;
+
+    // SVG үлгілері (Кактус және Дрон)
+    const SINGLE_CACTUS_SVG = `
+      <svg viewBox="0 0 28 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="11" y="4" width="6" height="36" rx="3" fill="#238636" stroke="#3fb950" stroke-width="1.8"/>
+        <path d="M11 22H6C4.9 22 4 21.1 4 20V13C4 11.9 4.9 11 6 11C7.1 11 8 11.9 8 13V18H11V22Z" fill="#2ea043" stroke="#3fb950" stroke-width="1.4"/>
+        <path d="M17 18H22C23.1 18 24 17.1 24 16V10C24 8.9 23.1 8 22 8C20.9 8 20 8.9 20 10V14H17V18Z" fill="#2ea043" stroke="#3fb950" stroke-width="1.4"/>
+        <circle cx="14" cy="10" r="1.2" fill="#aff5b4"/>
+        <circle cx="14" cy="27" r="1.2" fill="#aff5b4"/>
+      </svg>
+    `;
+
+    const DOUBLE_CACTUS_SVG = `
+      <svg viewBox="0 0 48 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="9" y="5" width="6" height="35" rx="3" fill="#238636" stroke="#3fb950" stroke-width="1.8"/>
+        <path d="M9 21H5C3.9 21 3 20.1 3 19V13C3 11.9 3.9 11 5 11C6.1 11 7 11.9 7 13V17H9V21Z" fill="#2ea043" stroke="#3fb950" stroke-width="1.3"/>
+        <rect x="29" y="8" width="6" height="32" rx="3" fill="#238636" stroke="#3fb950" stroke-width="1.8"/>
+        <path d="M35 20H41C42.1 20 43 19.1 43 18V12C43 10.9 42.1 10 41 10C39.9 10 39 10.9 39 12V16H35V20Z" fill="#2ea043" stroke="#3fb950" stroke-width="1.3"/>
+        <path d="M29 24H23C21.9 24 21 23.1 21 22V17C21 15.9 21.9 15 23 15C24.1 15 25 15.9 25 17V20H29V24Z" fill="#2ea043" stroke="#3fb950" stroke-width="1.3"/>
+      </svg>
+    `;
+
+    const DRONE_SVG = `
+      <svg viewBox="0 0 42 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <ellipse class="drone-wing" cx="21" cy="7" rx="16" ry="3" fill="#ffa657" opacity="0.75"/>
+        <rect x="19" y="7" width="4" height="5" fill="#ff7b72"/>
+        <rect x="8" y="12" width="26" height="12" rx="6" fill="#21262d" stroke="#ff7b72" stroke-width="2"/>
+        <circle cx="15" cy="18" r="2.5" fill="#ff7b72"/>
+        <circle cx="27" cy="18" r="2.5" fill="#ffa657"/>
+      </svg>
+    `;
+
+    let state = "idle";
+    let playerY = 0;
+    let vy = 0;
+    let speed = 300;
+    let score = 0;
+    let power = 0;
+    let shieldTimer = 0;
+    let groundOffset = 0;
+    let best = 0;
+    try {
+      best = Number(localStorage.getItem("num_cactus_best") || 0);
+    } catch (e) {}
+
+    let obstacles = [];
+    let particles = [];
+    let spawnTimer = 0;
+    let lastTime = 0;
+    let rafId = null;
+    let audioCtx = null;
+
+    bestEl.textContent = best;
+
+    function playTone(freq, duration, type = "sine", gainVal = 0.05) {
+      try {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (!audioCtx) return;
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function showFxBanner(text) {
+      fxMsgEl.textContent = text;
+      fxMsgEl.classList.add("show");
+      clearTimeout(showFxBanner._t);
+      showFxBanner._t = setTimeout(() => {
+        fxMsgEl.classList.remove("show");
+      }, 900);
+    }
+
+    function triggerShake() {
+      gameEl.classList.remove("shake");
+      void gameEl.offsetWidth;
+      gameEl.classList.add("shake");
+    }
+
+    function spawnParticles(x, yBottom, count, color) {
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement("div");
+        el.className = "particle";
+        el.style.backgroundColor = color;
+        el.style.boxShadow = "0 0 6px " + color;
+        gameEl.appendChild(el);
+
+        const angle = Math.random() * Math.PI * 2;
+        const vel = 70 + Math.random() * 190;
+        particles.push({
+          el,
+          x,
+          y: yBottom,
+          vx: Math.cos(angle) * vel,
+          vy: Math.sin(angle) * vel + 60,
+          life: 0.45 + Math.random() * 0.25,
+          maxLife: 0.7
+        });
+      }
+    }
+
+    function updatePowerUI() {
+      const pct = Math.min(100, Math.floor(power));
+      powerTextEl.textContent = pct + "%";
+      powerFillEl.style.width = pct + "%";
+      const ready = pct >= 100;
+      powerFillEl.classList.toggle("ready", ready);
+      superBtn.classList.toggle("ready", ready);
+      superBtn.disabled = !ready || state !== "playing";
+    }
+
+    function resetGame() {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      obstacles.forEach((o) => o.el.remove());
+      particles.forEach((p) => p.el.remove());
+      obstacles = [];
+      particles = [];
+      playerY = 0;
+      vy = 0;
+      speed = 300;
+      score = 0;
+      power = 0;
+      shieldTimer = 0;
+      groundOffset = 0;
+      spawnTimer = 0.6;
+      scoreEl.textContent = "0";
+      playerEl.classList.remove("shielded", "running");
+      playerEl.style.bottom = GROUND_Y + "px";
+      groundEl.style.transform = "translateX(0px)";
+      updatePowerUI();
+    }
+
+    function startGame() {
+      resetGame();
+      state = "playing";
+      playerEl.classList.add("running");
+      overlayEl.classList.add("hidden");
+      updatePowerUI();
+      lastTime = performance.now();
+      playTone(440, 0.12, "triangle", 0.05);
+      rafId = requestAnimationFrame(loop);
+    }
+
+    function jump() {
+      if (state !== "playing") {
+        startGame();
+        return;
+      }
+      if (playerY === 0) {
+        vy = JUMP_VELOCITY;
+        playerEl.classList.remove("running");
+        spawnParticles(74, GROUND_Y + 4, 7, "#58a6ff");
+        playTone(560, 0.09, "square", 0.03);
+      }
+    }
+
+    function activateSuperPower() {
+      if (state !== "playing" || power < 100) return;
+
+      power = 0;
+      shieldTimer = 1.4;
+      playerEl.classList.add("shielded");
+      updatePowerUI();
+      triggerShake();
+      showFxBanner("VOID PULSE! +ҚОРҒАНЫС");
+      playTone(190, 0.25, "sawtooth", 0.06);
+      setTimeout(() => playTone(680, 0.18, "sine", 0.05), 70);
+
+      const wave = document.createElement("div");
+      wave.className = "shockwave";
+      wave.style.left = "75px";
+      wave.style.bottom = (GROUND_Y + playerY + 20) + "px";
+      gameEl.appendChild(wave);
+      setTimeout(() => wave.remove(), 450);
+
+      for (let i = obstacles.length - 1; i >= 0; i--) {
+        const obs = obstacles[i];
+        if (obs.x < 350) {
+          spawnParticles(obs.x + obs.width / 2, GROUND_Y + obs.yOffset + 18, 14, "#bc8cff");
+          score += 15;
+          obs.el.remove();
+          obstacles.splice(i, 1);
+        }
+      }
+      scoreEl.textContent = Math.floor(score);
+    }
+
+    function spawnCactus() {
+      const el = document.createElement("div");
+      el.className = "cactus";
+
+      const isAir = score >= 120 && Math.random() > 0.72;
+      let yOffset = 0;
+      let width = 28;
+      let height = 42;
+
+      if (isAir) {
+        el.classList.add("air");
+        el.innerHTML = DRONE_SVG;
+        width = 42;
+        height = 30;
+        yOffset = 38;
+      } else {
+        const isDouble = Math.random() > 0.65;
+        el.innerHTML = isDouble ? DOUBLE_CACTUS_SVG : SINGLE_CACTUS_SVG;
+        width = isDouble ? 48 : 28;
+        height = 42;
+      }
+
+      el.style.width = width + "px";
+      const startX = (gameEl.clientWidth || 340) + 10;
+      el.style.left = startX + "px";
+      el.style.bottom = (GROUND_Y + yOffset) + "px";
+      gameEl.appendChild(el);
+
+      obstacles.push({
+        el,
+        x: startX,
+        yOffset,
+        width,
+        height
+      });
+    }
+
+    function isColliding(a, b) {
+      return (
+        a.x < b.x + b.width - 6 &&
+        a.x + a.width - 6 > b.x &&
+        a.y < b.y + b.height - 6 &&
+        a.y + a.height - 6 > b.y
+      );
+    }
+
+    function gameOver() {
+      state = "gameover";
+      playerEl.classList.remove("running");
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      superBtn.disabled = true;
+      triggerShake();
+      spawnParticles(75, GROUND_Y + playerY + 18, 20, "#ff7b72");
+      playTone(150, 0.28, "sawtooth", 0.07);
+
+            const finalScore = Math.floor(score);
+      if (finalScore > best) {
+        best = finalScore;
+        try {
+          localStorage.setIte
