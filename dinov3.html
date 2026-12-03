@@ -659,4 +659,31 @@
       if (finalScore > best) {
         best = finalScore;
         try {
-          localStorage.setIte
+          localStorage.setIte    function onSuperInput(e) {
+      if (e && e.cancelable) e.preventDefault();
+      activateSuperPower();
+    }
+
+    startBtn.addEventListener("click", onJumpInput);
+    startBtn.addEventListener("touchend", onJumpInput, { passive: false });
+
+    jumpBtn.addEventListener("click", onJumpInput);
+    jumpBtn.addEventListener("touchstart", onJumpInput, { passive: false });
+
+    superBtn.addEventListener("click", onSuperInput);
+    superBtn.addEventListener("touchstart", onSuperInput, { passive: false });
+
+    gameEl.addEventListener("click", onJumpInput);
+    gameEl.addEventListener("touchstart", onJumpInput, { passive: false });
+
+    window.addEventListener("keydown", function (e) {
+      if (e.code === "Space" || e.code === "ArrowUp") {
+        onJumpInput(e);
+      } else if (e.code === "ShiftLeft" || e.code === "ShiftRight" || e.code === "KeyE" || e.code === "KeyF") {
+        onSuperInput(e);
+      }
+    });
+  </script>
+</body>
+</html>
+
